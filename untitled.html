@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Hub | Official</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        body { background: #0b0a10; font-family: 'Inter', sans-serif; color: white; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-grad { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); transition: 0.3s; }
+        .btn-grad:active { transform: scale(0.96); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-6">
+
+    <div id="verify-screen" class="fixed inset-0 bg-[#0b0a10] z-[300] hidden flex flex-col items-center justify-center">
+        <div class="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+        <p class="mt-4 font-bold tracking-widest animate-pulse">VERIFYING...</p>
+    </div>
+
+    <div onclick="adminTap()" class="mt-10 w-20 h-20 bg-indigo-600 rounded-[2rem] flex items-center justify-center shadow-2xl cursor-pointer">
+        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+    </div>
+    
+    <h1 class="text-3xl font-black mt-6 tracking-widest uppercase italic">Premium<span class="text-indigo-500">Hub</span></h1>
+
+    <div class="w-full max-w-sm mt-12 space-y-6">
+        <button id="main-btn" onclick="startTask()" class="w-full py-16 btn-grad rounded-[3rem] shadow-2xl border border-white/10">
+            <span id="btn-text" class="text-3xl font-black block uppercase">Generate Code</span>
+            <span id="sub-text" class="text-[10px] opacity-50 mt-2 block tracking-widest">SECURE CONNECTION READY</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-4">
+            <a href="https://t.me/+scgVgPPq2B44OWM1" class="py-5 glass rounded-3xl text-center text-xs font-bold uppercase">Telegram</a>
+            <a href="https://wa.me/message/2CDPK6XURLCDN1" class="py-5 glass rounded-3xl text-center text-xs font-bold uppercase">WhatsApp</a>
+        </div>
+    </div>
+
+    <div id="res-modal" class="fixed inset-0 bg-black/95 hidden z-[200] flex items-center justify-center p-6">
+        <div class="glass p-10 rounded-[3rem] w-full max-w-sm text-center border-indigo-500/30">
+            <p class="text-[10px] text-gray-500 uppercase mb-4">Your Generated Code</p>
+            <h2 id="final-code" class="text-5xl font-black tracking-tighter mb-10 text-indigo-400"></h2>
+            <button onclick="copyCode()" class="w-full py-5 bg-white text-black rounded-2xl font-black uppercase">Copy & Refresh</button>
+        </div>
+    </div>
+
+    <div id="admin-box" class="fixed inset-0 bg-[#0b0a10] hidden z-[400] p-6 overflow-y-auto">
+        <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-4">
+            <h2 class="font-bold text-indigo-400 uppercase">Admin Dashboard</h2>
+            <button onclick="location.reload()" class="text-xs bg-white/5 px-4 py-2 rounded-lg">CLOSE</button>
+        </div>
+        <div class="glass p-6 rounded-3xl mb-6">
+            <input type="text" id="check-code" placeholder="PASTE CODE HERE" class="w-full bg-black/50 p-4 rounded-xl mb-4 text-center border border-white/10 outline-none">
+            <button onclick="verifyUser()" class="w-full bg-indigo-600 py-4 rounded-xl font-bold uppercase">Approve User</button>
+            <p id="verify-res" class="mt-4 text-center font-bold text-sm h-4"></p>
+        </div>
+        <div id="log-list" class="space-y-3"></div>
+    </div>
+
+    <div id="pass-modal" class="fixed inset-0 bg-black hidden z-[500] flex items-center justify-center p-6">
+        <div class="glass p-8 rounded-3xl w-full max-w-xs text-center">
+            <input type="password" id="admin-pwd" placeholder="ENTER PASS" class="w-full bg-black/50 p-5 rounded-2xl mb-6 text-center outline-none border border-white/10">
+            <button onclick="checkPass()" class="w-full bg-indigo-600 py-4 rounded-2xl font-bold">UNLOCK</button>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Config
+        const firebaseConfig = { databaseURL: "https://apkcods-default-rtdb.firebaseio.com/" };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const rtdb = firebase.database();
+
+        const CASLINKS_API = "88ee737e33622ea4d649caf6f5075f90ffbd4065";
+        let tapCount = 0;
+
+        // 1. Check if returning from link
+        const vId = new URLSearchParams(window.location.search).get('vid');
+        if (vId) {
+            document.getElementById('verify-screen').classList.remove('hidden');
+            rtdb.ref('verification/' + vId).update({ status: "done" }).then(() => {
+                rtdb.ref('sumit_settings/task_url').once('value', (s) => {
+                    const dest = s.val() || "https://t.me/+scgVgPPq2B44OWM1";
+                    setTimeout(() => { window.location.href = dest; }, 1000);
+                });
+            });
+        }
+
+        // 2. Start Task Logic
+        async function startTask() {
+            const btnText = document.getElementById('btn-text');
+            btnText.innerText = "WAIT...";
+            
+            const reqId = "ID" + Math.floor(Math.random() * 99999);
+            const userCode = "SUMIT-" + Math.floor(100000 + Math.random() * 899999);
+            
+            await rtdb.ref('verification/' + reqId).set({ status: "wait", code: userCode, time: new Date().toLocaleTimeString() });
+
+            const callback = window.location.href.split('?')[0] + "?vid=" + reqId;
+            const shortnerUrl = `https://caslinks.com/api?api=${CASLINKS_API}&url=${encodeURIComponent(callback)}&format=text`;
+
+            // Using Direct Fetch with no-cors attempt + Manual Fallback
+            fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(shortnerUrl)}`)
+                .then(res => res.json())
+                .then(data => {
+                    const link = data.contents.trim();
+                    if(link.startsWith('http')) {
+                        window.open(link, '_blank');
+                        // Listen for success
+                        rtdb.ref('verification/' + reqId).on('value', (s) => {
+                            if(s.val() && s.val().status === "done") {
+                                document.getElementById('final-code').innerText = userCode;
+                                document.getElementById('res-modal').classList.remove('hidden');
+                                rtdb.ref('pending_codes/' + userCode).set({ time: s.val().time });
+                            }
+                        });
+                    } else {
+                        alert("Server Busy! Opening Task Manually...");
+                        window.open("https://t.me/+scgVgPPq2B44OWM1", "_blank");
+                    }
+                })
+                .catch(() => {
+                    alert("Connection Error! Task opened manually.");
+                    window.open("https://t.me/+scgVgPPq2B44OWM1", "_blank");
+                });
+        }
+
+        // Admin & Utility
+        function adminTap() { tapCount++; if(tapCount >= 5) document.getElementById('pass-modal').classList.remove('hidden'); setTimeout(()=>tapCount=0, 3000); }
+        function checkPass() { if(document.getElementById('admin-pwd').value === "sumit111") { document.getElementById('pass-modal').classList.add('hidden'); document.getElementById('admin-box').classList.remove('hidden'); loadLogs(); } }
+        function verifyUser() {
+            const c = document.getElementById('check-code').value.trim().toUpperCase();
+            rtdb.ref('pending_codes/' + c).once('value', (s) => {
+                if(s.exists()) { rtdb.ref('pending_codes/' + c).remove(); document.getElementById('verify-res').innerText="APPROVED ✅"; }
+                else { document.getElementById('verify-res').innerText="INVALID ❌"; }
+            });
+        }
+        function loadLogs() {
+            rtdb.ref('pending_codes').on('value', (s) => {
+                const list = document.getElementById('log-list'); list.innerHTML = "";
+                s.forEach(child => {
+                    list.innerHTML = `<div class="bg-white/5 p-4 rounded-xl flex justify-between"><span>${child.key}</span><span class="opacity-40 text-xs">${child.val().time}</span></div>` + list.innerHTML;
+                });
+            });
+        }
+        function copyCode() {
+            const text = document.getElementById('final-code').innerText;
+            navigator.clipboard.writeText(text).then(() => { alert("Copied!"); location.reload(); });
+        }
+    </script>
+</body>
+</html>

@@ -3,42 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium Hub | Sumit Official</title>
+    <title>Premium Hub | Final Fix</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
     <style>
-        body { background: #0b0a10; font-family: 'Inter', sans-serif; color: white; overflow-x: hidden; }
+        body { background: #0b0a10; font-family: 'Inter', sans-serif; color: white; }
         .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .btn-premium { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); transition: 0.3s; box-shadow: 0 15px 35px rgba(99, 102, 241, 0.2); }
-        .btn-premium:active { transform: scale(0.95); }
-        .pulse { animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .btn-glow { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); transition: 0.3s; box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3); }
+        .btn-glow:active { transform: scale(0.95); }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center p-6">
 
-    <div id="verify-screen" class="fixed inset-0 bg-[#0b0a10] z-[500] hidden flex flex-col items-center justify-center">
+    <div id="loader" class="fixed inset-0 bg-[#0b0a10] z-[500] hidden flex flex-col items-center justify-center">
         <div class="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-        <p class="mt-6 font-bold tracking-[0.2em] pulse uppercase text-sm">Verifying Task Status...</p>
+        <p class="mt-4 font-bold tracking-widest uppercase text-xs">Connecting Server...</p>
     </div>
 
-    <div onclick="adminTap()" class="mt-10 w-20 h-20 bg-indigo-600 rounded-[2.5rem] flex items-center justify-center shadow-2xl cursor-pointer active:scale-90 transition-transform">
+    <div onclick="adminTap()" class="mt-12 w-20 h-20 bg-indigo-600 rounded-[2.2rem] flex items-center justify-center shadow-2xl cursor-pointer">
         <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
     </div>
     
-    <h1 class="text-3xl font-black mt-6 tracking-[0.3em] uppercase italic text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">Premium<span class="text-white">Hub</span></h1>
+    <h1 class="text-3xl font-black mt-6 tracking-[0.3em] uppercase italic text-indigo-400">Premium<span class="text-white">Hub</span></h1>
 
     <div class="w-full max-w-sm mt-16 space-y-6">
-        <button id="main-btn" onclick="startProcess()" class="w-full py-16 btn-premium rounded-[3rem] border border-white/10 relative">
-            <span id="btn-text" class="text-3xl font-black block uppercase tracking-tighter">Generate Code</span>
-            <span id="sub-text" class="text-[10px] opacity-60 mt-2 block tracking-widest uppercase">No-Proxy Fast Server</span>
+        <button onclick="runTask()" class="w-full py-16 btn-glow rounded-[3rem] border border-white/10">
+            <span class="text-3xl font-black block uppercase">Generate Code</span>
+            <span class="text-[10px] opacity-60 mt-2 block tracking-widest uppercase">Direct Server Access</span>
         </button>
-
-        <div id="manual-box" class="hidden glass p-5 rounded-3xl border-yellow-500/30 text-center">
-            <p class="text-yellow-400 text-[10px] mb-3 font-bold uppercase">Task Ready! Click Below:</p>
-            <a id="manual-link" href="#" target="_blank" class="bg-yellow-500 text-black py-4 rounded-2xl font-black text-sm block uppercase">Open Manual Link</a>
-        </div>
 
         <div class="grid grid-cols-2 gap-4">
             <a href="https://t.me/+scgVgPPq2B44OWM1" target="_blank" class="py-5 glass rounded-3xl text-center text-xs font-bold uppercase">Telegram</a>
@@ -48,39 +41,33 @@
 
     <div id="res-modal" class="fixed inset-0 bg-black/95 hidden z-[400] flex items-center justify-center p-6 text-center">
         <div class="glass p-12 rounded-[3.5rem] w-full max-w-sm border-indigo-500/30 shadow-2xl">
-            <p class="text-[10px] text-gray-500 uppercase mb-4 tracking-widest font-bold">Verification Successful</p>
             <h2 id="final-code" class="text-5xl font-black text-indigo-400 mb-10 tracking-widest"></h2>
-            <button onclick="copyAndClose()" class="w-full py-5 bg-white text-black rounded-3xl font-black uppercase shadow-xl active:scale-95 transition-transform">Copy Code</button>
+            <button onclick="copyFinish()" class="w-full py-5 bg-white text-black rounded-3xl font-black uppercase">Copy & Done</button>
         </div>
     </div>
 
     <div id="admin-box" class="fixed inset-0 bg-[#0b0a10] hidden z-[600] p-6 overflow-y-auto">
         <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-4">
-            <h2 class="font-bold text-indigo-400 uppercase tracking-widest">Admin Dashboard</h2>
-            <button onclick="location.reload()" class="text-[10px] bg-red-500/20 text-red-400 px-4 py-2 rounded-lg font-bold uppercase">Exit</button>
+            <h2 class="font-bold text-indigo-400 uppercase">Admin Hub</h2>
+            <button onclick="location.reload()" class="text-xs font-bold">CLOSE</button>
         </div>
-        
         <div class="glass p-6 rounded-[2rem] mb-6">
-            <h3 class="text-[10px] text-gray-400 mb-4 uppercase font-bold px-2">Verify & Approve</h3>
-            <input type="text" id="check-code" placeholder="PASTE CODE HERE" class="w-full bg-black/50 p-5 rounded-2xl mb-4 text-center font-bold outline-none border border-white/10 text-white uppercase">
-            <button onclick="verifyCode()" class="w-full bg-indigo-600 py-4 rounded-2xl font-black uppercase">Approve User</button>
-            <p id="v-res" class="mt-4 text-center font-bold text-sm h-4"></p>
+            <input type="text" id="check-code" placeholder="ENTER CODE" class="w-full bg-black/50 p-5 rounded-2xl mb-4 text-center font-bold border border-white/10 outline-none uppercase">
+            <button onclick="approve()" class="w-full bg-indigo-600 py-4 rounded-2xl font-black uppercase">Approve User</button>
+            <p id="v-msg" class="mt-4 text-center font-bold text-sm h-4"></p>
         </div>
-
-        <div class="glass p-6 rounded-[2rem] mb-6">
-            <p class="text-[10px] text-gray-500 mb-2 uppercase font-bold px-2">Redirect Target URL:</p>
-            <input type="text" id="target-url-input" placeholder="https://t.me/..." class="w-full bg-black/40 border border-white/10 p-4 rounded-xl mb-4 outline-none text-white text-sm">
-            <button onclick="updateRedirect()" class="w-full bg-white text-black py-4 rounded-xl font-bold uppercase text-xs">Update Final Link</button>
+        <div class="glass p-6 rounded-[2rem] mb-6 text-center">
+            <p class="text-[10px] text-gray-500 mb-2 uppercase">Redirect Target:</p>
+            <input type="text" id="target-inp" placeholder="https://t.me/..." class="w-full bg-black/30 border border-white/10 p-3 rounded-xl mb-4 outline-none text-xs">
+            <button onclick="setTarget()" class="w-full bg-white text-black py-3 rounded-xl font-bold uppercase text-[10px]">Update Link</button>
         </div>
-
-        <h3 class="text-[10px] text-gray-500 mb-4 uppercase font-bold px-2">Pending Task Codes:</h3>
         <div id="log-list" class="space-y-3 pb-10"></div>
     </div>
 
-    <div id="pass-modal" class="fixed inset-0 bg-black/90 hidden z-[700] flex items-center justify-center p-6 text-center">
-        <div class="glass p-8 rounded-[2.5rem] w-full max-w-xs shadow-2xl">
-            <input type="password" id="admin-pwd" placeholder="PASSWORD" class="w-full bg-black/50 p-5 rounded-2xl mb-6 text-center outline-none border border-white/10 text-xl tracking-[0.3em]">
-            <button onclick="loginAdmin()" class="w-full bg-indigo-600 py-4 rounded-2xl font-bold uppercase">Unlock</button>
+    <div id="pass-modal" class="fixed inset-0 bg-black/90 hidden z-[700] flex items-center justify-center p-6">
+        <div class="glass p-8 rounded-[2.5rem] w-full max-w-xs text-center">
+            <input type="password" id="admin-pwd" placeholder="PASSWORD" class="w-full bg-black/50 p-5 rounded-2xl mb-6 text-center border border-white/10 text-xl tracking-[0.3em] outline-none">
+            <button onclick="login()" class="w-full bg-indigo-600 py-4 rounded-2xl font-bold uppercase">Unlock</button>
         </div>
     </div>
 
@@ -89,101 +76,71 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const rtdb = firebase.database();
         const API_KEY = "88ee737e33622ea4d649caf6f5075f90ffbd4065";
-        let defaultLink = "https://t.me/+scgVgPPq2B44OWM1";
 
-        // --- 1. HANDLE CALLBACK FROM TASK ---
+        // 1. Handle Task Return
         const urlParams = new URLSearchParams(window.location.search);
         const vid = urlParams.get('vid');
         if (vid) {
-            document.getElementById('verify-screen').classList.remove('hidden');
+            document.getElementById('loader').classList.remove('hidden');
             rtdb.ref('verification/' + vid).update({ status: "done" }).then(() => {
                 rtdb.ref('sumit_settings/task_url').once('value', (s) => {
-                    const finalTarget = s.val() || defaultLink;
-                    setTimeout(() => { window.location.href = finalTarget; }, 1500);
+                    const dest = s.val() || "https://t.me/+scgVgPPq2B44OWM1";
+                    setTimeout(() => { window.location.href = dest; }, 1000);
                 });
             });
         }
 
-        // --- 2. MAIN PROCESS (NO PROXY METHOD) ---
-        async function startProcess() {
-            document.getElementById('verify-screen').classList.remove('hidden');
-            const reqId = "R" + Math.floor(Math.random() * 999999);
-            const userCode = "SUMIT-" + Math.floor(100000 + Math.random() * 899999);
+        // 2. Main Logic - Fixed URL Validation Error
+        async function runTask() {
+            document.getElementById('loader').classList.remove('hidden');
+            const rid = "R" + Date.now();
+            const code = "SUMIT-" + Math.floor(100000 + Math.random() * 899999);
             const time = new Date().toLocaleTimeString();
 
-            await rtdb.ref('verification/' + reqId).set({ status: "wait", code: userCode, time: time });
+            await rtdb.ref('verification/' + rid).set({ status: "wait", code: code, time: time });
 
-            const currentPath = window.location.href.split('?')[0];
-            const callback = `${currentPath}?vid=${reqId}`;
-            const casUrl = `https://caslinks.com/api?api=${API_KEY}&url=${encodeURIComponent(callback)}`;
-
-            // Direct Redirect to avoid Proxy "Server Busy" errors
-            window.location.href = casUrl;
-
-            // Start listening in case they open in new tab
-            rtdb.ref('verification/' + reqId).on('value', (s) => {
+            // Listen for completion
+            rtdb.ref('verification/' + rid).on('value', (s) => {
                 if(s.val() && s.val().status === "done") {
-                    document.getElementById('final-code').innerText = userCode;
+                    document.getElementById('final-code').innerText = code;
                     document.getElementById('res-modal').classList.remove('hidden');
-                    document.getElementById('verify-screen').classList.add('hidden');
-                    rtdb.ref('pending_codes/' + userCode).set({ time: time });
-                    rtdb.ref('verification/' + reqId).off();
+                    document.getElementById('loader').classList.add('hidden');
+                    rtdb.ref('pending_codes/' + code).set({ time: time });
+                    rtdb.ref('verification/' + rid).off();
                 }
             });
+
+            // FIXED: Ensure callback URL is always a valid HTTP link for API
+            let currentUrl = window.location.href.split('?')[0];
+            if (currentUrl.startsWith('content://') || currentUrl.startsWith('file://')) {
+                currentUrl = "https://premium-hub-sumit.github.io"; // Fallback to your real site link
+            }
+            
+            const callback = currentUrl + "?vid=" + rid;
+            const finalUrl = `https://caslinks.com/api?api=${API_KEY}&url=${encodeURIComponent(callback)}`;
+            
+            setTimeout(() => { window.location.href = finalUrl; }, 500);
         }
 
-        // --- 3. ADMIN DASHBOARD LOGIC ---
+        // 3. Admin Tools
         let taps = 0;
         function adminTap() { taps++; if(taps >= 5) document.getElementById('pass-modal').classList.remove('hidden'); setTimeout(()=>taps=0, 3000); }
-        
-        function loginAdmin() {
-            if(document.getElementById('admin-pwd').value === "sumit111") {
-                document.getElementById('pass-modal').classList.add('hidden');
-                document.getElementById('admin-box').classList.remove('hidden');
-                loadLogs();
-            } else { alert("WRONG PASSWORD"); }
-        }
-
-        function verifyCode() {
-            const val = document.getElementById('check-code').value.trim().toUpperCase();
-            const res = document.getElementById('v-res');
-            rtdb.ref('pending_codes/' + val).once('value', (s) => {
-                if(s.exists()) {
-                    rtdb.ref('verified_history').push({ code: val, date: new Date().toLocaleString() });
-                    rtdb.ref('pending_codes/' + val).remove();
-                    res.innerText = "APPROVED ✅"; res.style.color = "#4ade80";
-                    document.getElementById('check-code').value = "";
-                } else { res.innerText = "INVALID ❌"; res.style.color = "#f87171"; }
+        function login() { if(document.getElementById('admin-pwd').value === "sumit111") { document.getElementById('pass-modal').classList.add('hidden'); document.getElementById('admin-box').classList.remove('hidden'); loadLogs(); } }
+        function approve() {
+            const c = document.getElementById('check-code').value.trim().toUpperCase();
+            rtdb.ref('pending_codes/' + c).once('value', (s) => {
+                if(s.exists()) { rtdb.ref('pending_codes/' + c).remove(); document.getElementById('v-msg').innerText="APPROVED ✅"; }
+                else { document.getElementById('v-msg').innerText="INVALID ❌"; }
             });
         }
-
-        function updateRedirect() {
-            const url = document.getElementById('target-url-input').value.trim();
-            if(url.startsWith('http')) {
-                rtdb.ref('sumit_settings/task_url').set(url).then(() => alert("Redirect Link Updated!"));
-            } else { alert("Invalid URL!"); }
-        }
-
+        function setTarget() { const u = document.getElementById('target-inp').value; if(u.startsWith('http')) rtdb.ref('sumit_settings/task_url').set(u).then(()=>alert("Saved!")); }
         function loadLogs() {
             rtdb.ref('pending_codes').on('value', (s) => {
-                const list = document.getElementById('log-list');
-                list.innerHTML = "";
-                if(!s.exists()) { list.innerHTML = "<p class='text-center opacity-20 py-10 text-xs uppercase'>No Pending Tasks</p>"; return; }
-                s.forEach(child => {
-                    list.innerHTML = `<div class="bg-white/5 p-5 rounded-2xl flex justify-between items-center border border-white/5">
-                        <span class="font-bold text-indigo-400 tracking-widest">${child.key}</span>
-                        <span class="text-[10px] opacity-40 uppercase">${child.val().time || 'Recent'}</span>
-                    </div>` + list.innerHTML;
-                });
+                const l = document.getElementById('log-list'); l.innerHTML = "";
+                s.forEach(x => { l.innerHTML = `<div class="bg-white/5 p-4 rounded-2xl flex justify-between"><span>${x.key}</span><span class="opacity-30 text-[10px]">${x.val().time || 'Now'}</span></div>` + l.innerHTML; });
             });
         }
-
-        function copyAndClose() {
-            navigator.clipboard.writeText(document.getElementById('final-code').innerText).then(() => {
-                alert("Code Copied!");
-                location.reload();
-            });
-        }
+        function copyFinish() { navigator.clipboard.writeText(document.getElementById('final-code').innerText); location.reload(); }
     </script>
 </body>
 </html>
